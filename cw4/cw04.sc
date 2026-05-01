@@ -13,6 +13,11 @@ def Fresh(x: String) = {
   x ++ "_" ++ counter.toString()
 }
 
+var forCounter = -1
+def freshFor() = {
+  forCounter += 1
+  forCounter
+}
 // for JVM instructions and labels
 extension (sc: StringContext) {
     def i(args: Any*): String = "   " ++ sc.s(args:_*) ++ "\n"
@@ -191,7 +196,7 @@ def compile_stmt(s: Stmt, env: Env, breakLabel: Option[String] = None) : (String
   val fromInstr = compile_aexp(from, env)
   val toInstr = compile_aexp(to, env)
   val currentIndex = env.getOrElse(id, env.keys.size)
-  val newIndex = env.keys.size + 1 
+  val newIndex = freshFor()
   val (bodyInstr, env1) = compile_block(body, env + (id-> (newIndex)), Some(loop_end)) 
   (
     fromInstr ++
@@ -203,8 +208,8 @@ def compile_stmt(s: Stmt, env: Env, breakLabel: Option[String] = None) : (String
     i"iload $newIndex" ++ i"iconst_1" ++ i"iadd" ++ i"istore $newIndex" ++ 
     i"goto $loop_start" ++
     l"$loop_end", env1
-  )
-}
+  )}
+
 
   case WriteString(s) =>
     (i"ldc $s" ++
