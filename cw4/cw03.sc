@@ -255,5 +255,3 @@ def eval(bl: Block) : Env = eval_bl(bl, Map())
 97
 Map(end -> 100, n -> 100, f -> 4, tmp -> 1)
 */
-println("Factors")
-println(eval(Stmts.parse_all(tokenise(os.read(os.pwd / "primes.while"))).head))
