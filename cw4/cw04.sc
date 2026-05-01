@@ -217,7 +217,7 @@ def compile_stmt(s: Stmt, env: Env, breakLabel: Option[String] = None) : (String
 
   case Read(x) =>
     val index = env.getOrElse(x, env.keys.size)
-    (i"invokestatic XXX/XXX/read()I" ++ // Assuming read() returns an integer
+    (i"invokestatic XXX/XXX/read()I" ++ 
       i"istore $index \t\t; $x", env + (x -> index))
   case WriteId(x) =>
     (i"iload ${env(x)} \t\t; $x" ++
@@ -240,35 +240,6 @@ def compile(bl: Block, class_name: String) : String = {
   (beginning ++ instructions ++ ending).replaceAllLiterally("XXX", class_name)
 }
 
-// Fibonacci numbers as a bare-bone test-case
-val fib_test = 
-  List(
-    Assign("result", Num(0)), // result := 0;
-    For("i", Num(1), Num(5), // for i := 1 to 5 do
-      List(
-        Assign("result", Aop("+", Var("result"), Var("i"))) // result := result + i;
-      )
-    ),
-    WriteId("result") // write result
-  )
-
-// prints out the JVM instructions
-@main
-def test() = 
-  println(compile(fib_test, "fib"))
-
-
-
-// compiling and running .j-files
-//
-// JVM files can be assembled with 
-//
-//    java -jar jasmin.jar fib.j
-//
-// and started with
-//
-//    java fib/fib"
-
 
 def run(bl: Block, class_name: String) = {
     val code = compile(bl, class_name)
@@ -287,42 +258,3 @@ def test2() =
 def test3() =
   println(run(Stmts.parse_all(tokenise(os.read(os.pwd / "forloop2.while"))).head,"adwasd"))
 
-
-
-/* Jasmin code for reading an integer
-
-.method public static read()I 
-    .limit locals 10 
-    .limit stack 10
-
-    ldc 0 
-    istore 1  ; this will hold our final integer 
-Label1: 
-    getstatic java/lang/System/in Ljava/io/InputStream; 
-    invokevirtual java/io/InputStream/read()I 
-    istore 2 
-    iload 2 
-    ldc 10   ; the newline delimiter 
-    isub 
-    ifeq Label2 
-    iload 2 
-    ldc 32   ; the space delimiter 
-    isub 
-    ifeq Label2
-
-    iload 2 
-    ldc 48   ; we have our digit in ASCII, have to subtract it from 48 
-    isub 
-    ldc 10 
-    iload 1 
-    imul 
-    iadd 
-    istore 1 
-    goto Label1 
-Label2: 
-    ; when we come here we have our integer computed in local variable 1 
-    iload 1 
-    ireturn 
-.end method
-
-*/
