@@ -176,31 +176,30 @@ def compile_stmt(s: Stmt, env: Env) : (String, Env) = s match {
      l"$loop_end", env1)
   }
   
-
-case For(id, from, to, body) => {
+    
+  	case For(id, from, to, body) => {
   val loop_start = Fresh("Loop_start")
   val loop_end = Fresh("Loop_end")
-
-
+  val break_label = Fresh("Break_label")
   val fromInstr = compile_aexp(from, env)
   val toInstr = compile_aexp(to, env)
-
-  val index = env.getOrElse(id, env.keys.size)
-  val (bodyInstr, env1) = compile_block(body, env + (id -> index))
-
+  val currentIndex = env.getOrElse(id, env.keys.size)
+  val newIndex = env.keys.size + 1 
+  val (bodyInstr, env1) = compile_block(body, env + (id-> newIndex)) 
   (
     fromInstr ++
-    i"istore $index" ++ // Store the initial value of the loop variable
+    i"istore $newIndex" ++ 
     l"$loop_start" ++
-    i"iload $index" ++ toInstr ++ // Load the current value of the loop variable and the upper bound
-    i"if_icmpgt $loop_end" ++ // Compare and jump to the loop end if the loop variable is greater than the upper bound
-    bodyInstr ++ // Compile the loop body
-    i"iload $index" ++ i"iconst_1" ++ i"iadd" ++ i"istore $index" ++ // Increment the loop variable
+    i"iload $newIndex" ++ toInstr ++ 
+    i"if_icmpgt $loop_end" ++
+    bodyInstr ++ 
+    i"iload $newIndex" ++ i"iconst_1" ++ i"iadd" ++ i"istore $newIndex" ++ 
     i"goto $loop_start" ++
-    l"$loop_end", env1
+    l"$loop_end" ++
+    i"goto $break_label" ++
+    l"$break_label", env1
   )
 }
-
 
   case WriteString(s) =>
     (i"ldc \"$s\"" ++
