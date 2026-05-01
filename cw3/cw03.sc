@@ -49,6 +49,16 @@ extension [I: IsSeq, T](p: Parser[I, T]) {
   def ~[S] (q : => Parser[I, S]) = new SeqParser[I, T, S](p, q)
   def map[S](f: => T => S) = new MapParser[I, T, S](p, f)
 }
+import scala.util.matching.Regex
+
+case object AExpParser extends Parser[List [], List[]] {
+  val reg = ("+" | "-" | "*" | "%" | "/").r
+  def parse(tokens : List []) = tokens match {
+    case None => Set()
+    case reg(head) :: tail => Set(sb.splitAt(s.length))
+  }
+}
+
 
 // Abstract Syntax Trees
 abstract class Stmt
