@@ -208,8 +208,8 @@ def eval_stmt(s: Stmt, env: Env) : Env = s match {
   case While(b, bl) => 
     if (eval_bexp(b, env)) eval_stmt(While(b, bl), eval_bl(bl, env))
     else env
-  case WriteId(x) => { println(env(x)) ; env }  
-  case WriteString(x) =>{ println(x.substring(1, x.length-1).replace(("\\"++"n"),"\n") ) ; env }  
+  case WriteId(x) => {print(env(x)) ; env}  
+  case WriteString(x) =>{print(x.substring(1, x.length-1).replace(("\\n"),"\n") ) ; env}  
   case Read(x) => env + (x -> readInt())  
 }
 
