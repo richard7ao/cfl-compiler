@@ -134,7 +134,7 @@ def compile_bexp(b: BExp, env : Env, jmp: String) : String = b match {
   case Bop("<", a1, a2) => 
     compile_aexp(a1, env) ++ compile_aexp(a2, env) ++ i"if_icmpge $jmp"
   case Bop(">", a1, a2) => 
-    compile_aexp(a1, env) ++ compile_aexp(a2, env) ++ i"if_icmpge $jmp"
+    compile_aexp(a1, env) ++ compile_aexp(a2, env) ++ i"if_icmple $jmp"
   case Bop("<=", a1, a2) =>
     compile_aexp(a1, env) ++ compile_aexp(a2, env) ++ i"if_icmpgt $jmp"
   case Bop(">=", a1, a2) =>
@@ -256,5 +256,5 @@ def test2() =
 
 @main
 def test3() =
-  println(run(Stmts.parse_all(tokenise(os.read(os.pwd / "forloop2.while"))).head,"adwasd"))
+  println(run(Stmts.parse_all(tokenise(os.read(os.pwd / "break.while"))).head,"adwasd"))
 
