@@ -128,6 +128,8 @@ def compile_bexp(b: BExp, env : Env, jmp: String) : String = b match {
     compile_aexp(a1, env) ++ compile_aexp(a2, env) ++ i"if_icmpeq $jmp"
   case Bop("<", a1, a2) => 
     compile_aexp(a1, env) ++ compile_aexp(a2, env) ++ i"if_icmpge $jmp"
+  case Bop(">", a1, a2) => 
+    compile_aexp(a1, env) ++ compile_aexp(a2, env) ++ i"if_icmpge $jmp"
   case Bop("<=", a1, a2) =>
     compile_aexp(a1, env) ++ compile_aexp(a2, env) ++ i"if_icmpgt $jmp"
   case Bop(">=", a1, a2) =>
@@ -146,18 +148,24 @@ def compile_bexp(b: BExp, env : Env, jmp: String) : String = b match {
       l"$or_true"
 }
 
-def compile_stmt(s: Stmt, env: Env) : (String, Env) = s match {
+ 
+  
+def compile_stmt(s: Stmt, env: Env, breakLabel: Option[String] = None) : (String, Env) = s match {
   case Skip => ("", env)
   case Assign(x, a) => {
     val index = env.getOrElse(x, env.keys.size)
     (compile_aexp(a, env) ++ i"istore $index \t\t; $x", env + (x -> index))
   } 
-
+  case Break => breakLabel match {
+    case Some(label) => (i"goto $label", env)
+    case None => (i"return", env)
+  }
+ 
   case If(b, bl1, bl2) => {
     val if_else = Fresh("If_else")
     val if_end = Fresh("If_end")
-    val (instrs1, env1) = compile_block(bl1, env)
-    val (instrs2, env2) = compile_block(bl2, env1)
+    val (instrs1, env1) = compile_block(bl1, env, breakLabel)
+    val (instrs2, env2) = compile_block(bl2, env1, breakLabel)
     (compile_bexp(b, env, if_else) ++
      instrs1 ++
      i"goto $if_end" ++
@@ -168,7 +176,7 @@ def compile_stmt(s: Stmt, env: Env) : (String, Env) = s match {
   case While(b, bl) => {
     val loop_begin = Fresh("Loop_begin")
     val loop_end = Fresh("Loop_end")
-    val (instrs1, env1) = compile_block(bl, env)
+    val (instrs1, env1) = compile_block(bl, env, Some(loop_end))
     (l"$loop_begin" ++
      compile_bexp(b, env, loop_end) ++
      instrs1 ++
@@ -176,33 +184,30 @@ def compile_stmt(s: Stmt, env: Env) : (String, Env) = s match {
      l"$loop_end", env1)
   }
   
-    
-  	case For(id, from, to, body) => {
+ 
+  case For(id, from, to, body) => {
   val loop_start = Fresh("Loop_start")
   val loop_end = Fresh("Loop_end")
-  val break_label = Fresh("Break_label")
   val fromInstr = compile_aexp(from, env)
   val toInstr = compile_aexp(to, env)
   val currentIndex = env.getOrElse(id, env.keys.size)
   val newIndex = env.keys.size + 1 
-  val (bodyInstr, env1) = compile_block(body, env + (id-> newIndex)) 
+  val (bodyInstr, env1) = compile_block(body, env + (id-> (newIndex)), Some(loop_end)) 
   (
     fromInstr ++
     i"istore $newIndex" ++ 
     l"$loop_start" ++
     i"iload $newIndex" ++ toInstr ++ 
     i"if_icmpgt $loop_end" ++
-    bodyInstr ++ 
+    bodyInstr++
     i"iload $newIndex" ++ i"iconst_1" ++ i"iadd" ++ i"istore $newIndex" ++ 
     i"goto $loop_start" ++
-    l"$loop_end" ++
-    i"goto $break_label" ++
-    l"$break_label", env1
+    l"$loop_end", env1
   )
 }
 
   case WriteString(s) =>
-    (i"ldc \"$s\"" ++
+    (i"ldc $s" ++
       i"invokestatic XXX/XXX/writes(Ljava/lang/String;)V", env)
 
   case Read(x) =>
@@ -215,16 +220,16 @@ def compile_stmt(s: Stmt, env: Env) : (String, Env) = s match {
 
 }
 
-def compile_block(bl: Block, env: Env) : (String, Env) = bl match {
+def compile_block(bl: Block, env: Env, breakLabel: Option[String] = None) : (String, Env) = bl match {
   case Nil => ("", env)
   case s::bl => {
-    val (instrs1, env1) = compile_stmt(s, env)
-    val (instrs2, env2) = compile_block(bl, env1)
+    val (instrs1, env1) = compile_stmt(s, env, breakLabel)
+    val (instrs2, env2) = compile_block(bl, env1, breakLabel)
     (instrs1 ++ instrs2, env2)
   }
 }
-
-
+ 
+ 
 def compile(bl: Block, class_name: String) : String = {
   val instructions = compile_block(bl, Map.empty)._1
   (beginning ++ instructions ++ ending).replaceAllLiterally("XXX", class_name)
@@ -271,8 +276,11 @@ def run(bl: Block, class_name: String) = {
 
 @main
 def test2() =
-  run(Stmts.parse_all(tokenise(os.read(os.pwd / "forloop2.while"))).head,"adwasd")
+  println(compile(Stmts.parse_all(tokenise(os.read(os.pwd / "primes.while"))).head,"adwasd"))
 
+@main
+def test3() =
+  println(run(Stmts.parse_all(tokenise(os.read(os.pwd / "forloop2.while"))).head,"adwasd"))
 
 
 

@@ -1,0 +1,3 @@
+I think theres two way to think about this where the "i" is shared through the same scope or if the "i" is independent of each other and should be treated as so.
+I think they should be dependent of each other because if both loops shared the same variable i without having independent scopes changing the value of "i" in the inner loop would affect the value of i in the outer loop. this could lead to unexpected behavior or unnatural behaviour. But as a coding convention this should not be used but the language should treat it independently.
+Therefore, i think they should be treated independently and the output should be 12345678910123456789101234567891012345678910123456789101234567891012345678910123456789101234567891012345678910

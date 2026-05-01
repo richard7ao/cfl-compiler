@@ -1,5 +1,5 @@
 
-end := 100;
+end := 20;
 n := 2;
 while (n < end) do {
   f := 2;

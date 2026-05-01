@@ -1,5 +1,7 @@
 for i := 1 upto 10 do {
   for i := 1 upto 10 do {
-    write i 
+    for i := 1 upto 10 do {
+    write i
+    }
   }
 }
