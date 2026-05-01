@@ -105,7 +105,7 @@ case class Read(s: String) extends Stmt
 case class WriteId(s: String) extends Stmt  // for printing values of variables
 case class WriteString(s: String) extends Stmt  // for printing words
 case class For(id: String, from: AExp, to: AExp, body: Block) extends Stmt
-
+case object Break extends Stmt
 
 
 case class Var(s: String) extends AExp
@@ -164,7 +164,8 @@ lazy val Stmt: Parser[List[Token], Stmt] =
    (ListParser(T_KEYWORD("for")) ~ IdParser ~ ListParser(T_OP(":=")) ~ AExp ~ ListParser(T_KEYWORD("upto")) ~ AExp ~ ListParser(T_KEYWORD("do")) ~ Block)
     .map[Stmt]{ case _ ~ id ~ _ ~ from ~ _ ~ to ~ _ ~ body => For(id, from, to, body)} ||
    (ListParser(T_KEYWORD("for")) ~ IdParser ~ ListParser(T_OP(":=")) ~ AExp ~ ListParser(T_KEYWORD("to")) ~ AExp ~ ListParser(T_KEYWORD("do")) ~ Block)
-    .map[Stmt]{ case _ ~ id ~ _ ~ from ~ _ ~ to ~ _ ~ body => For(id, from, to, body)}
+    .map[Stmt]{ case _ ~ id ~ _ ~ from ~ _ ~ to ~ _ ~ body => For(id, from, to, body)} ||
+    ListParser(T_KEYWORD("break")).map[Stmt] { _ => Break }
 )   
 
 

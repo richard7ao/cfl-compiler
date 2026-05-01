@@ -65,26 +65,14 @@ Label2:
 ; COMPILED CODE STARTS
 
 
-   ldc 1
+   ldc 2
    istore 0
 Loop_start_0:
    iload 0
-   ldc 10
+   ldc 4
    if_icmpgt Loop_end_1
-   ldc 1
-   istore 0
-Loop_start_2:
-   iload 0
-   ldc 10
-   if_icmpgt Loop_end_3
    iload 0 		; i
    invokestatic adwasd/adwasd/write(I)V
-   iload 0
-   iconst_1
-   iadd
-   istore 0
-   goto Loop_start_2
-Loop_end_3:
    iload 0
    iconst_1
    iadd
