@@ -1,21 +1,47 @@
-# CFL CW3 & 4
+# While Language Compiler
 
-Third and Fourth CW assignment:
+A compiler for the While programming language, implementing code generation targeting JVM bytecode via the Jasmin assembler. Parses While programs and emits `.j` files that assemble into runnable `.class` files.
 
-* [CW3 description](https://nms.kcl.ac.uk/christian.urban/cfl/cws/cw03.pdf) (Marks 10%, deadline 27 Nov, 16:00)
+## Features
 
-* [CW4 description](https://nms.kcl.ac.uk/christian.urban/cfl/cws/cw04.pdf) (Marks 15%, deadline 14 Dec, 16:00)
+- **Code Generation** — Compiles While programs to JVM bytecode (Jasmin assembly)
+- **Arithmetic & Logic** — Full support for integer arithmetic, boolean expressions, and comparisons
+- **Control Flow** — While loops, if/else branching, nested scoping
+- **Test Programs** — Fibonacci, Collatz conjecture, prime factorisation, and more
 
+## Tech Stack
 
-For CW4 you will need an external assembler for the JVM. There are two options:
+| Component | Technology |
+|-----------|-----------|
+| Language | Scala 3 (Ammonite) |
+| Target | JVM bytecode (Jasmin assembler) |
+| Programs | While language (`.while` files) |
 
-* [Jasmin](https://jasmin.sourceforge.net/)
+## Project Structure
 
-* [Krakatau V1 (Python)](https://github.com/Storyyeller/Krakatau/tree/master)
+```
+cfl-compiler/
+├── cw3/
+│   ├── cw02.sc        # Parser (from CW2, extended)
+│   ├── cw03.sc         # Code generator
+│   ├── fib.while       # Fibonacci sequence
+│   ├── collatz.while   # Collatz conjecture
+│   ├── factors.while   # Prime factorisation
+│   └── primes.while    # Prime number generator
+└── cw4/
+    ├── cw03.sc         # Extended compiler with optimisations
+    ├── fib.while       # Recursive Fibonacci
+    └── break.while     # Break statement support
+```
 
-* [Krakatau V2 (Rust)](https://github.com/Storyyeller/Krakatau/tree/v2)
+## Usage
 
-If possible use Jasmin, as Krakatau has a tiny-bit different syntax than
-Jasmin. 
+```bash
+amm cw3/cw03.sc          # Run the compiler
+java -jar jasmin.jar out.j  # Assemble to .class
+java Out                     # Execute
+```
 
-If you use a different programming language than Ammonite/Scala3, you need to add all your code such that I can run it on my computer. Best would be a short HOWTO on what steps I need to do.
+## Context
+
+Compilers and Formal Languages coursework at King's College London (6CCS3CFL). Part of a five-stage compiler pipeline: lexer → parser → AST → code generation → LLVM backend.
