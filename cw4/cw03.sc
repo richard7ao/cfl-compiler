@@ -104,6 +104,9 @@ case class Assign(s: String, a: AExp) extends Stmt
 case class Read(s: String) extends Stmt
 case class WriteId(s: String) extends Stmt  // for printing values of variables
 case class WriteString(s: String) extends Stmt  // for printing words
+case class For(id: String, from: AExp, to: AExp, body: Block) extends Stmt
+
+
 
 case class Var(s: String) extends AExp
 case class Num(i: Int) extends AExp
@@ -128,6 +131,7 @@ lazy val Fa: Parser[List[Token], AExp] =
    (ListParser(T_PAREN("(")) ~ AExp ~ ListParser(T_PAREN(")"))).map{ case _ ~ y ~ _ => y } || 
    IdParser.map(Var(_)) || 
    NumParser.map(Num(_))
+
 
 
 // boolean expressions with some simple nesting
@@ -156,9 +160,14 @@ lazy val Stmt: Parser[List[Token], Stmt] =
      .map[Stmt]{ case _ ~ y ~ _ ~ u ~ _ ~ w => If(y, u, w) } ||
    (ListParser(T_KEYWORD("while")) ~ BExp ~ ListParser(T_KEYWORD("do")) ~ Block).map[Stmt]{ case _ ~ y ~ _ ~ w => While(y, w) } ||
    (ListParser(T_KEYWORD("read"))~ ListParser(T_PAREN("("))  ~ IdParser ~ ListParser(T_PAREN(")"))).map[Stmt]{ case _ ~ _ ~ y ~ _ => Read(y)} ||
-   (ListParser(T_KEYWORD("read"))~ IdParser).map[Stmt]{ case _ ~ y  => Read(y) })   
- 
- 
+   (ListParser(T_KEYWORD("read"))~ IdParser).map[Stmt]{ case _ ~ y  => Read(y) } ||
+   (ListParser(T_KEYWORD("for")) ~ IdParser ~ ListParser(T_OP(":=")) ~ AExp ~ ListParser(T_KEYWORD("upto")) ~ AExp ~ ListParser(T_KEYWORD("do")) ~ Block)
+    .map[Stmt]{ case _ ~ id ~ _ ~ from ~ _ ~ to ~ _ ~ body => For(id, from, to, body)} ||
+   (ListParser(T_KEYWORD("for")) ~ IdParser ~ ListParser(T_OP(":=")) ~ AExp ~ ListParser(T_KEYWORD("to")) ~ AExp ~ ListParser(T_KEYWORD("do")) ~ Block)
+    .map[Stmt]{ case _ ~ id ~ _ ~ from ~ _ ~ to ~ _ ~ body => For(id, from, to, body)}
+)   
+
+
  
 // statements
 lazy val Stmts: Parser[List[Token], Block] =
@@ -211,6 +220,21 @@ def eval_stmt(s: Stmt, env: Env) : Env = s match {
   case WriteId(x) => {print(env(x)) ; env}  
   case WriteString(x) =>{print(x.substring(1, x.length-1).replace(("\\n"),"\n") ) ; env}  
   case Read(x) => env + (x -> readInt())  
+  case For(id, from, to, body) =>
+    val startValue = eval_aexp(from, env)
+    val endValue = eval_aexp(to, env)
+    
+    def loop(currentEnv: Env, currentVal: Int): Env = {
+      if (currentVal <= endValue) {
+        val updatedEnv = eval_bl(body, currentEnv + (id -> currentVal))
+        loop(updatedEnv, currentVal + 1)
+      } else {
+        currentEnv
+      }
+    }
+
+    loop(env, startValue)
+
 }
 
 def eval_bl(bl: Block, env: Env) : Env = bl match {

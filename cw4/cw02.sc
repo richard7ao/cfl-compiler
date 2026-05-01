@@ -230,7 +230,7 @@ val PARENTHESIS = "({)}".toSet
 val SINGLE_OPS = "+-*%/><".toSet
 
 // Language specific code
-val KEYWORD: Rexp = ("while" | "if" | "then" | "else" | "do" | "for" | "to" | "true" | "false" | "read" | "write" | "skip")
+val KEYWORD: Rexp = ("while" | "if" | "then" | "else" | "do" | "for" | "to" | "true" | "false" | "read" | "write" | "skip" | "upto")
 val OP: Rexp = ("+" | "-" | "*" | "%" | "/" | "==" | "!=" | ">" | "<" | "<=" | ">=" | ":=" | "&&" | "||")
 val LET: Rexp = RANGE(('a' to 'z').toSet | ('A' to 'Z').toSet)
 val SYM: Rexp = (LET | "." | "_" | ">" | "<" | "=" | ";" | "," | "\\" | ":")
@@ -273,6 +273,8 @@ case class T_PAREN(s: String) extends Token
 case object T_SEMI extends Token
 case class T_ID(s: String) extends Token
 case class T_NUM(n: Int) extends Token
+
+
 
 val token : PartialFunction[(String, String), Token] = {
   case ("k", s) => T_KEYWORD(s)
