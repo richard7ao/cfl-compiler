@@ -231,7 +231,7 @@ val SINGLE_OPS = "+-*%/><".toSet
 
 // Language specific code
 val KEYWORD: Rexp = ("while" | "if" | "then" | "else" | "do" | "for" | "to" | "true" | "false" | "read" | "write" | "skip" | "upto"| "break")
-val OP: Rexp = ("+" | "-" | "*" | "%" | "/" | "==" | "!=" | ">" | "<" | "<=" | ">=" | ":=" | "&&" | "||")
+val OP: Rexp = ("+" | "-" | "*" | "%" | "/" | "==" | "!=" | ">" | "<" | "<=" | ">=" | ":=" | "&&" | "||" | "and" | "or")
 val LET: Rexp = RANGE(('a' to 'z').toSet | ('A' to 'Z').toSet)
 val SYM: Rexp = (LET | "." | "_" | ">" | "<" | "=" | ";" | "," | "\\" | ":")
 val PARENS: Rexp = ("(" | "{" | ")" | "}")

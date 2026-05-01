@@ -142,15 +142,19 @@ def compile_bexp(b: BExp, env : Env, jmp: String) : String = b match {
   case Lop("and", b1, b2) =>
     val and_true = Fresh("And_true")
     val and_false = Fresh("And_false")
-    compile_bexp(b1, env, and_false) ++ 
+    compile_bexp(b1, env, and_false) ++
+      s"goto $and_true" ++
+      l"$and_false" ++
       compile_bexp(b2, env, jmp) ++
-      l"$and_false"
+      l"$and_true"
   case Lop("or", b1, b2) =>
     val or_true = Fresh("Or_true")
     val or_false = Fresh("Or_false")
-    compile_bexp(b1, env, or_true) ++ 
+    compile_bexp(b1, env, or_true) ++
+      s"goto $or_false" ++
+      l"$or_true" ++
       compile_bexp(b2, env, jmp) ++
-      l"$or_true"
+      l"$or_false"
 }
 
  
@@ -256,5 +260,5 @@ def test2() =
 
 @main
 def test3() =
-  println(run(Stmts.parse_all(tokenise(os.read(os.pwd / "break.while"))).head,"adwasd"))
+  println(compile(Stmts.parse_all(tokenise(os.read(os.pwd / "forloop2.while"))).head,"adwasd"))
 
